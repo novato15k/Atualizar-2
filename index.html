@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Curiosidades Completas — Hugo</title>
+<style>
+  :root{
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --primary:#1e5bb8;
+    --accent:#2a7ae2;
+    --muted:#6b7a90;
+    --text:#102027;
+    --glass: rgba(255,255,255,0.6);
+    --radius:14px;
+  }
+  [data-theme="dark"]{
+    --bg:#071021;
+    --card:#08131a;
+    --primary:#8fb7ff;
+    --accent:#5aa0ff;
+    --muted:#8fa6bf;
+    --text:#e6f0ff;
+    --glass: rgba(255,255,255,0.03);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    background:linear-gradient(180deg,var(--bg), #e9f1fb);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.5;
+    transition:background .25s,color .25s;
+    font-size:16px;
+  }
+
+  /* Header */
+  header{
+    position:sticky;
+    top:0;
+    z-index:60;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 18px;
+    background:linear-gradient(90deg,var(--accent),var(--primary));
+    color:#fff;
+    box-shadow:0 4px 18px rgba(10,30,80,0.12);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:46px;height:46px;border-radius:10px;
+    background:rgba(255,255,255,0.18);
+    display:flex;align-items:center;justify-content:center;font-weight:800;
+    box-shadow:inset 0 -6px 14px rgba(0,0,0,0.08);
+    font-size:1.1rem;
+  }
+  .brand h1{margin:0;font-size:1.05rem;letter-spacing:0.2px}
+  .header-right{display:flex;align-items:center;gap:12px}
+
+  /* Menu three dots */
+  .menu-wrap{position:relative}
+  .dots-btn{
+    width:44px;height:44px;border-radius:10px;border:none;
+    background:rgba(255,255,255,0.12); color:#fff; cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+  }
+  .menu{
+    position:absolute;right:0;top:56px;
+    background:var(--card);color:var(--text);
+    min-width:220px;border-radius:12px;padding:6px;
+    box-shadow:0 12px 40px rgba(2,10,30,0.18);
+    transform-origin:top right;opacity:0;pointer-events:none;transform:scale(.96);
+    transition:all .14s ease;
+  }
+  .menu.open{opacity:1;pointer-events:auto;transform:scale(1)}
+  .menu button{display:block;width:100%;padding:10px 12px;border:0;background:transparent;text-align:left;cursor:pointer;border-radius:8px;font-weight:600}
+  .menu button:hover{background:rgba(0,0,0,0.04)}
+  .menu .sep{height:1px;background:rgba(0,0,0,0.04);margin:6px 6px;border-radius:2px}
+
+  /* Container / layout */
+  .container{max-width:1100px;margin:26px auto;padding:0 16px}
+  main.card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:0 10px 30px rgba(12,36,72,0.06);
+    transition:background .12s;
+  }
+  .lead{margin:0 0 18px 0;color:var(--muted)}
+
+  /* Tabs */
+  nav.tabs{
+    display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;
+  }
+  nav.tabs button{
+    background:transparent;border:2px solid rgba(30,91,184,0.08);padding:10px 14px;border-radius:12px;
+    cursor:pointer;font-weight:700;color:var(--primary);transition:all .15s;
+  }
+  nav.tabs button.active{
+    background:linear-gradient(90deg,var(--accent),var(--primary));
+    color:#fff;border-color:transparent;box-shadow:0 8px 26px rgba(34,90,165,0.12);
+  }
+
+  /* grid of cards */
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .card-item{
+    background:linear-gradient(180deg, rgba(0,0,0,0.02), transparent);
+    border-radius:12px;padding:12px;border:1px solid rgba(0,0,0,0.04);
+    transition:transform .18s, box-shadow .18s;
+  }
+  .card-item:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(20,40,80,0.06)}
+  .card-item img{width:100%;height:170px;object-fit:cover;border-radius:10px}
+  .card-item h3{margin:10px 0 6px 0;color:var(--primary)}
+  .card-item p{margin:0;color:var(--muted);font-size:0.97rem}
+
+  /* Section header */
+  .section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .section-title h2{margin:0;color:var(--primary)}
+  .section-intro{color:var(--muted);margin-bottom:18px}
+
+  /* footer */
+  footer{margin:26px auto;text-align:center;color:var(--muted);font-size:0.95rem;padding-bottom:22px}
+
+  /* modal */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(2,8,23,0.55);display:flex;align-items:center;justify-content:center;
+    z-index:120;opacity:0;pointer-events:none;transition:opacity .18s;
+  }
+  .modal-backdrop.open{opacity:1;pointer-events:auto}
+  .modal{
+    width:min(760px,96%);background:var(--card);border-radius:12px;padding:18px;box-shadow:0 18px 60px rgba(2,8,23,0.45);
+    color:var(--text);
+  }
+  .modal h3{margin:0 0 8px 0}
+  .form-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .field{flex:1;min-width:140px}
+  input[type="text"],input[type="email"],input[type="password"],select,textarea{
+    width:100%;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.08);font-size:0.95rem;background:transparent;color:var(--text)
+  }
+  .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:0;cursor:pointer;font-weight:700;background:linear-gradient(90deg,var(--accent),var(--primary));color:#fff}
+  .btn.ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--text)}
+
+  /* settings toggles */
+  .setting{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px dashed rgba(0,0,0,0.04)}
+  .toggle{display:inline-flex;align-items:center;gap:12px}
+  .switch{width:46px;height:26px;border-radius:999px;background:#ddd;position:relative;cursor:pointer}
+  .knob{position:absolute;left:4px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.12);transition:left .14s}
+
+  .switch.on{background:linear-gradient(90deg,var(--accent),var(--primary))}
+  .switch.on .knob{left:22px}
+
+  /* responsive */
+  @media (max-width:720px){
+    .card-item img{height:140px}
+    header{padding:12px}
+    nav.tabs{justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">H</div>
+      <div>
+        <h1>Curiosidades Completas</h1>
+        <div style="font-size:0.85rem;opacity:0.95">Aprenda com fatos interessantes e imagens</div>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="accountPreview" style="text-align:right;font-size:0.9rem;color:rgba(255,255,255,0.92)">
+        <div id="accountName">Visitante</div>
+        <div style="font-size:0.76rem;opacity:0.9" id="accountEmail">Entre ou crie uma conta</div>
+      </div>
+
+      <div class="menu-wrap" id="menuWrap">
+        <button class="dots-btn" id="dotsBtn" aria-haspopup="true" aria-expanded="false" title="Abrir menu">⋮</button>
+
+        <div class="menu" id="menu" role="menu" aria-hidden="true">
+          <button id="openSettings" role="menuitem">⚙️ Configurações</button>
+          <button id="openCreate" role="menuitem">👤 Criar Conta</button>
+          <button id="openLogin" role="menuitem">🔐 Login</button>
+          <div class="sep"></div>
+          <button id="clearAccount" role="menuitem">🧹 Limpar conta local</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main class="card" id="mainCard" role="main">
+      <div class="section-title">
+        <div>
+          <h2>Explorar Curiosidades</h2>
+          <div class="section-intro lead">Escolha uma categoria abaixo para ver textos completos, imagens e explicações — tudo offline no seu navegador.</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Categorias">
+        <button class="tab active" data-tab="space" role="tab" aria-selected="true">Espaço 🚀</button>
+        <button class="tab" data-tab="ocean" role="tab">Oceano 🌊</button>
+        <button class="tab" data-tab="animals" role="tab">Animais 🐆</button>
+        <button class="tab" data-tab="tech" role="tab">Tecnologias 🤖</button>
+        <button class="tab" data-tab="history" role="tab">História 🏛</button>
+      </nav>
+
+      <!-- SPACE -->
+      <section id="space" class="content active" aria-live="polite">
+        <div class="grid" style="margin-bottom:14px">
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c3/Solar_sys8.jpg" alt="Sistema solar">
+            <h3>Escala e números incríveis do universo</h3>
+            <p>O universo observável contém algo entre 10²² e 10²⁴ estrelas — números tão grandes que nossa intuição falha. A luz do Sol demora ~8 minutos para chegar à Terra; a luz das estrelas mais distantes que enxergamos saiu quando o universo tinha uma fração da sua idade atual.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/7f/Hubble_ultra_deep_field_high_rez_edit1.jpg" alt="Hubble deep field">
+            <h3>Hubble e o olhar profundo</h3>
+            <p>Imagens como o Hubble Deep Field mostraram milhares de galáxias em uma pequena porção do céu — revelando que até em "vazio" há incontáveis sistemas estelares e histórias cósmicas.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://images.unsplash.com/photo-1561484931-9a1f8fd6f3a4?auto=format&fit=crop&w=1200&q=80" alt="Buraco negro ilustracao">
+            <h3>Buracos negros e relatividade</h3>
+            <p>Buracos negros são regiões onde a gravidade é tão intensa que nada escapa. A imagem do buraco negro M87 (2019) e estudos do Sagitário A* (no centro da Via Láctea) confirmam previsões da relatividade geral e abrem caminho para estudar física extrema.</p>
+          </article>
+        </div>
+
+        <div>
+          <h3 style="color:var(--primary)">Exploração humana — Artemis e além</h3>
+          <p style="color:var(--muted)">Programas modernos, como o Artemis, planejam levar novamente humanos à Lua com a meta de construir uma presença sustentável e usar recursos lunares (água em crateras polares) para missões mais longas — inclusive ir a Marte futuramente. Robôs, sondas e telescópios continuam mapeando exoplanetas e buscando sinais que nos ajudem a entender onde há condições parecidas com a Terra.</p>
+        </div>
+      </section>
+
+      <!-- OCEAN -->
+      <section id="ocean" class="content" aria-hidden="true">
+        <div class="grid" style="margin-bottom:14px">
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/0e/Underwater_world.jpg" alt="mar">
+            <h3>Profundezas pouco exploradas</h3>
+            <p>Mais de 80% dos oceanos permanecem inexplorados. As tecnologias de mapeamento (ROVs, sonar multifeixe) mostram paisagens submarinas espetaculares: montanhas, cânions e até fontes hidrotermais com ecossistemas independentes do Sol.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80" alt="corrente marinha">
+            <h3>Correntes que moldam o clima</h3>
+            <p>Correntes oceânicas, como a Corrente do Golfo, redistribuem calor pelo planeta e influenciam o clima regional. Mudanças nessas correntes podem ter efeitos dramáticos em padrões climáticos e na pesca.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://images.unsplash.com/photo-1544551763-4b9c9be3b7f8?auto=format&fit=crop&w=1200&q=80" alt="vida marinha">
+            <h3>Vida nas profundezas e adaptações extremas</h3>
+            <p>Organismos em fossos abissais vivem sob alta pressão, baixa temperatura e escuridão. Suas adaptações incluem bioluminescência, metabolismo lento e simbioses com bactérias que metabolizam químicos das fontes hidrotermais.</p>
+          </article>
+        </div>
+
+        <div>
+          <h3 style="color:var(--primary)">Conservação e futuro</h3>
+          <p style="color:var(--muted)">A poluição, acidificação e sobrepesca ameaçam ecossistemas marinhos. Áreas marinhas protegidas e pesca sustentável são ferramentas essenciais para proteger a biodiversidade que sustentará alimentos e serviços ecológicos no futuro.</p>
+        </div>
+      </section>
+
+      <!-- ANIMALS -->
+      <section id="animals" class="content" aria-hidden="true">
+        <div class="grid" style="margin-bottom:14px">
+          <article class="card-item">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80" alt="golfinho">
+            <h3>Comunicação e inteligência animal</h3>
+            <p>Golfinhos demonstram comunicação complexa, uso de assobios "identificadores" e cooperação sofisticada. Estudos com corvos, polvos e elefantes mostram capacidades cognitivas surpreendentes.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://images.unsplash.com/photo-1560067174-888d1a6166d7?auto=format&fit=crop&w=1200&q=80" alt="polvo">
+            <h3>Polvos: mestres da camuflagem e regeneração</h3>
+            <p>Polvos têm sistema nervoso distribuído, três corações e sangue azul. Suas habilidades de camuflagem, solução de problemas e manipulação de objetos são notáveis para invertebrados.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Ambystoma_mexicanum_2.jpg" alt="axolote">
+            <h3>Axolote e regeneração</h3>
+            <p>Axolotes conseguem regenerar membros, partes do coração e até estruturas cerebrais. Por isso, são estudados para entender como estimular a regeneração em outros animais e na medicina regenerativa.</p>
+          </article>
+        </div>
+
+        <div>
+          <h3 style="color:var(--primary)">Interações homem-animal</h3>
+          <p style="color:var(--muted)">Conservação, ética e ciência caminham juntas para proteger espécies e aprender com adaptações que inspiram tecnologias (bioinspiradas) e novas terapias médicas.</p>
+        </div>
+      </section>
+
+      <!-- TECHNOLOGY -->
+      <section id="tech" class="content" aria-hidden="true">
+        <div class="grid" style="margin-bottom:14px">
+          <article class="card-item">
+            <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80" alt="dados">
+            <h3>Big Data, IA e implicações</h3>
+            <p>Volumes massivos de dados alimentam modelos de IA que hoje ajudam diagnósticos, recomendam conteúdo e automatizam tarefas. Junto vem a necessidade de ética, transparência e proteção de privacidade.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://images.unsplash.com/photo-1526378721714-2c0ea5f32baf?auto=format&fit=crop&w=1200&q=80" alt="robos">
+            <h3>Robótica e automação</h3>
+            <p>Robôs industriais e colaborativos aumentam eficiência. Novas gerações tentam integrar sensores e aprendizado para operar em ambientes dinâmicos — da cirurgia assistida a entregas autônomas.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/57/Flying_car_concept.jpg" alt="carro voador">
+            <h3>Transporte e energia do futuro</h3>
+            <p>Veículos elétricos, baterias mais densas e pesquisas em hidrogênio/turbinas eólica/solar moldam a transição energética. Conceitos como carros voadores e redes elétricas inteligentes (smart grids) avançam, mas exigem infraestrutura e regulação.</p>
+          </article>
+        </div>
+
+        <div>
+          <h3 style="color:var(--primary)">Desafios sociais e trabalho</h3>
+          <p style="color:var(--muted)">Automação cria oportunidades e desafios: requalificação da força de trabalho, regulação de IA, responsabilidade por decisões automatizadas e acesso equitativo a tecnologias são debates centrais.</p>
+        </div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="history" class="content" aria-hidden="true">
+        <div class="grid" style="margin-bottom:14px">
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/e/e3/Kheops-Pyramid.jpg" alt="piramide">
+            <h3>Construções antigas e engenharia</h3>
+            <p>As Pirâmides de Gizé, construídas há ~4.500 anos, mostram sofisticadas técnicas de engenharia e organização social. A forma como civilizações antigas resolveram desafios de logística e arquitetura ainda instiga estudos modernos.</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/Cleopatra_VII_Altes_Museum_Berlin_2006.jpg/800px-Cleopatra_VII_Altes_Museum_Berlin_2006.jpg" alt="cleopatra">
+            <h3>Figura histórica: Cleópatra</h3>
+            <p>Cleópatra VII, rainha do Egito ptolemaico, viveu em uma época relativamente "próxima" dos períodos que podemos considerar modernos quando comparada ao tempo das construções das grandes pirâmides — perspectiva que desafia noções de "antigo".</p>
+          </article>
+
+          <article class="card-item">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/6/6a/The_Fire_of_Rome_by_Cornelis_de_Vos.jpg" alt="incendio roma">
+            <h3>Eventos que mudaram sociedades</h3>
+            <p>Desastres, pandemias e guerras remodelaram economias, fronteiras e tecnologias — a Peste Negra, por exemplo, alterou estruturas de trabalho e acelerou mudanças sociais na Europa medieval.</p>
+          </article>
+        </div>
+
+        <div>
+          <h3 style="color:var(--primary)">Aprender com o passado</h3>
+          <p style="color:var(--muted)">Estudar civilizações antigas e eventos históricos ajuda a moldar políticas públicas e evitar erros recorrentes, além de mostrar trajetórias de inovação em condições adversas.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Feito por <strong>Hugo Miguel Costa Bueno</strong> • Dados locais e demo offline • Salvo no navegador usando localStorage.
+    </footer>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Create Account -->
+  <div class="modal-backdrop" id="modalCreate" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <h3 id="createTitle">Criar Conta (local)</h3>
+      <p style="color:var(--muted);margin-top:6px">A conta fica salva apenas no seu navegador (localStorage). Não é enviada a servidor algum.</p>
+
+      <div class="form-row" style="margin-top:12px">
+        <div class="field"><input id="createName" type="text" placeholder="Nome completo" /></div>
+        <div class="field"><input id="createEmail" type="email" placeholder="Email" /></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><input id="createPass" type="password" placeholder="Senha (mín 4 caracteres)" /></div>
+        <div style="width:140px"><select id="createLang"><option value="pt">PT-BR</option><option value="en">EN</option></select></div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button class="btn ghost" id="closeCreate">Fechar</button>
+        <button class="btn" id="saveCreate">Criar conta</button>
+      </div>
+
+      <div id="createMsg" style="margin-top:12px;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <div class="modal-backdrop" id="modalLogin" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <h3 id="loginTitle">Login (local)</h3>
+      <p style="color:var(--muted);margin-top:6px">Faça login usando a conta criada localmente.</p>
+
+      <div class="form-row" style="margin-top:12px">
+        <div class="field"><input id="loginEmail" type="emai
